@@ -1,13 +1,18 @@
 import Link from 'next/link';
+import OwnerOnly from '@/components/OwnerOnly';
+import DeleteRecipeButton from '@/components/DeleteRecipeButton';
+import { apiGet } from '@/lib/serverApi';
 
 async function getRecipes() {
-  const res = await fetch('http://localhost:4000/api/recipes', { cache: 'no-store' });
+  // Only your own recipes (the API filters by the session). 50 is the API's maximum page size.
+  const res = await apiGet('/api/recipes?limit=50', '/recipes');
   if (!res.ok) throw new Error('Failed to fetch recipes from API');
   return res.json();
 }
 
 export default async function RecipesPage() {
-  const recipes = await getRecipes();
+  // Since M4 the API returns { items, total, page, limit, totalPages }, not an array.
+  const { items: recipes } = await getRecipes();
 
   return (
     <div style={{ padding: '2rem 0' }}>
@@ -35,9 +40,13 @@ export default async function RecipesPage() {
                 </span>
               </div>
               <div style={{ display: 'flex', gap: '0.75rem' }}>
-                <Link href={`/recipes/${recipe.id}/edit`} style={{ color: '#e67e22', textDecoration: 'none', fontWeight: 'bold' }}>
-                  Edit
-                </Link>
+                {/* Only the recipe's owner sees Edit and Delete. The API answers 403 to anyone else anyway. */}
+                <OwnerOnly ownerId={recipe.owner}>
+                  <Link href={`/recipes/${recipe.id}/edit`} style={{ color: '#e67e22', textDecoration: 'none', fontWeight: 'bold' }}>
+                    Edit
+                  </Link>
+                  <DeleteRecipeButton id={recipe.id} title={recipe.title} />
+                </OwnerOnly>
               </div>
             </li>
           ))}
