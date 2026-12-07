@@ -75,7 +75,13 @@ const recipeSchema = new mongoose.Schema(
     sourceMealId: {
       type: String,
       trim: true,
-      maxlength: [LIMITS.sourceMealId, `sourceMealId must be ${LIMITS.sourceMealId} characters or fewer`],
+            maxlength: [LIMITS.sourceMealId, `sourceMealId must be ${LIMITS.sourceMealId} characters or fewer`],
+    },
+    // Who created this. Set by the controller from the session, never from the request body.
+    owner: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      required: [true, 'owner is required'],
     },
   },
   { timestamps: true, toJSON: jsonOptions },
