@@ -2,9 +2,14 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
+import { useAuth } from '@/context/AuthContext';
 
-export default function PlanTools({ id }) {
+export default function PlanTools({ id, ownerId }) {
   const router = useRouter();
+  // Only the plan's owner can delete it or tick grocery items (the API answers 403 to anyone else).
+  const { user } = useAuth();
+  const isOwner = Boolean(user && user.id === ownerId);
 
   const [items, setItems] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -30,7 +35,9 @@ export default function PlanTools({ id }) {
     );
 
     if (!res.ok) {
-      throw new Error('Request failed. Please try again.');
+      // Show the API's message (401 "Log in to do this", 403 "Only the owner...").
+      const body = await res.json().catch(() => null);
+      throw new Error(body?.error?.message || 'Request failed. Please try again.');
     }
 
     return res.status === 204 ? null : res.json();
@@ -45,27 +52,44 @@ export default function PlanTools({ id }) {
         flexWrap: 'wrap'
       }}>
 
-        <button
-          disabled={busy}
-          onClick={() => run(async () => {
-            if (!window.confirm('Delete this meal plan?')) {
-              return;
-            }
+        {isOwner && (
+          <Link
+            href={`/mealplans/${id}/edit`}
+            style={{
+              background: '#e67e22',
+              color: 'white',
+              padding: '8px 12px',
+              borderRadius: 4,
+              textDecoration: 'none'
+            }}
+          >
+            Edit Plan
+          </Link>
+        )}
 
-            await request('', { method: 'DELETE' });
-            router.refresh();
-          })}
-          style={{
-            background: '#e74c3c',
-            color: 'white',
-            padding: '8px 12px',
-            border: 'none',
-            borderRadius: 4,
-            cursor: 'pointer'
-          }}
-        >
-          Delete Plan
-        </button>
+        {isOwner && (
+          <button
+            disabled={busy}
+            onClick={() => run(async () => {
+              if (!window.confirm('Delete this meal plan?')) {
+                return;
+              }
+
+              await request('', { method: 'DELETE' });
+              router.refresh();
+            })}
+            style={{
+              background: '#e74c3c',
+              color: 'white',
+              padding: '8px 12px',
+              border: 'none',
+              borderRadius: 4,
+              cursor: 'pointer'
+            }}
+          >
+            Delete Plan
+          </button>
+        )}
 
         <button
           disabled={busy}
@@ -128,7 +152,7 @@ export default function PlanTools({ id }) {
               <input
                 type="checkbox"
                 checked={item.checked}
-                disabled={busy}
+                disabled={busy || !isOwner}
                 onChange={e => {
                   const checked = e.target.checked;
 
