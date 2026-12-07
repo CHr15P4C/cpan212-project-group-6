@@ -14,6 +14,7 @@ import { MealPlan } from '../models/MealPlan.js';
 import { assertObjectId } from '../utils/ids.js';
 import { HttpError } from '../utils/HttpError.js';
 import { groceries } from '../utils/groceries.js';
+import { requireAuth, checkOwner } from '../middleware/requireAuth.js';
 
 const router = express.Router();
 
@@ -30,8 +31,9 @@ async function load(id) {
   return plan;
 }
 
-router.get('/:id/groceries', async (req, res) => {
+router.get('/:id/groceries', requireAuth, async (req, res) => {
   const plan = await load(req.params.id);
+  checkOwner(plan, req.user, 'meal plan');
 
   res.json(
     groceries(plan.entries).map(i => ({
@@ -41,8 +43,10 @@ router.get('/:id/groceries', async (req, res) => {
   );
 });
 
-router.put('/:id/groceries', async (req, res) => {
+// Ticking a grocery item changes the plan, so only its owner may do it.
+router.put('/:id/groceries', requireAuth, async (req, res) => {
   const plan = await load(req.params.id);
+  checkOwner(plan, req.user, 'meal plan');
   const { key, checked } = req.body || {};
 
   if (
@@ -64,21 +68,25 @@ router.put('/:id/groceries', async (req, res) => {
   res.json({ key, checked });
 });
 
-router.get('/', listMealPlans);
-router.get('/:id', getMealPlan);
+// Meal plans are private: every route needs a logged-in user (401 otherwise),
+// and only the plan's owner can see or change it (403 otherwise).
+router.get('/', requireAuth, listMealPlans);
+router.get('/:id', requireAuth, getMealPlan);
 
 router.post(
   '/',
+  requireAuth,
   validateBody(mealPlanSchema),
   createMealPlan
 );
 
 router.put(
   '/:id',
+  requireAuth,
   validateBody(mealPlanSchema),
   updateMealPlan
 );
 
-router.delete('/:id', deleteMealPlan);
+router.delete('/:id', requireAuth, deleteMealPlan);
 
 export default router;
