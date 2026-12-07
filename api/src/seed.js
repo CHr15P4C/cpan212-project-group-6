@@ -101,7 +101,20 @@ const MEAL_PLANS = [
     ['Sun', 'snack', 'Chocolate Chip Cookies'],
   ]],
 ];
+// The demo accounts. These passwords exist only for local testing.
+const USERS = [
+  { name: 'Ava Martin', email: 'ava@example.com', password: 'mealplan-demo-ava' },
+  { name: 'Sam Lee', email: 'sam@example.com', password: 'mealplan-demo-sam' },
+  { name: 'Mia Chen', email: 'mia@example.com', password: 'mealplan-demo-mia' },
+];
 
+// Extra copies, so the Popular Recipes page has something to rank:
+// Butter Chicken, Pancakes and Spaghetti Bolognese end up saved by 3 users, Beef Tacos and Greek Salad by 2.
+const EXTRA_SAVES = {
+  'ava@example.com': ['Butter Chicken', 'Pancakes'],
+  'sam@example.com': ['Spaghetti Bolognese'],
+  'mia@example.com': ['Butter Chicken', 'Pancakes', 'Spaghetti Bolognese', 'Beef Tacos', 'Greek Salad'],
+};
 try {
   await mongoose.connect(process.env.MONGODB_URI, { serverSelectionTimeoutMS: 10000 });
   console.log(`Seeding database "${mongoose.connection.name}". This deletes all recipes and meal plans first.`);
