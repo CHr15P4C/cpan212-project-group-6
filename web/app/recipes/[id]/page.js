@@ -1,10 +1,14 @@
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
+import OwnerOnly from '@/components/OwnerOnly';
+import DeleteRecipeButton from '@/components/DeleteRecipeButton';
+import { apiGet } from '@/lib/serverApi';
 import { Suspense } from 'react';
 
 async function getRecipe(id) {
-  const res = await fetch(`http://localhost:4000/api/recipes/${id}`, { cache: 'no-store' });
-  if (res.status === 404) return null;
+  const res = await apiGet(`/api/recipes/${id}`, `/recipes/${id}`);
+  // 404: no such recipe. 403: someone else's recipe. Either way, show "not found".
+  if (res.status === 404 || res.status === 403) return null;
   if (!res.ok) throw new Error('Failed to fetch recipe');
   return res.json();
 }
@@ -23,9 +27,19 @@ export default async function RecipeDetailPage({ params }) {
       
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '1rem' }}>
         <h2>{recipe.title}</h2>
-        <Link href={`/recipes/${recipe.id}/edit`} style={{ background: '#e67e22', color: '#fff', padding: '0.4rem 0.8rem', borderRadius: '4px', textDecoration: 'none', fontSize: '0.9rem' }}>
-          Edit Recipe
-        </Link>
+        <OwnerOnly ownerId={recipe.owner}>
+          <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
+          <Link href={`/recipes/${recipe.id}/edit`} style={{ background: '#e67e22', color: '#fff', padding: '0.4rem 0.8rem', borderRadius: '4px', textDecoration: 'none', fontSize: '0.9rem' }}>
+            Edit Recipe
+          </Link>
+          <DeleteRecipeButton
+            id={recipe.id}
+            title={recipe.title}
+            redirectTo="/recipes"
+            style={{ background: '#c0392b', color: '#fff', padding: '0.4rem 0.8rem', borderRadius: '4px', fontSize: '0.9rem' }}
+          />
+          </div>
+        </OwnerOnly>
       </div>
 
       <p style={{ color: '#7f8c8d' }}>
