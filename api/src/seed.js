@@ -4,6 +4,9 @@
 // sample data again. This is a command-line tool only: no API route creates or
 // deletes seed data.
 import mongoose from 'mongoose';
+import bcrypt from 'bcryptjs';
+import { User } from './models/User.js';
+
 import { Recipe } from './models/Recipe.js';
 import { MealPlan } from './models/MealPlan.js';
 
