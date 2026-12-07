@@ -35,7 +35,8 @@ export default function CreateRecipePage() {
       const res = await fetch('/api/recipes', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ title, category, area, instructions, ingredients }),
+        // Empty optional fields are left out: the API rejects "" for category and area.
+        body: JSON.stringify({ title, category: category || undefined, area: area || undefined, instructions, ingredients }),
       });
 
       const data = await res.json();
