@@ -66,8 +66,14 @@ const mealPlanSchema = new mongoose.Schema(
       default: [],
       validate: {
         validator: (list) => !Array.isArray(list) || list.length <= LIMITS.maxEntries,
-        message: `a meal plan can have at most ${LIMITS.maxEntries} entries`,
+                message: `a meal plan can have at most ${LIMITS.maxEntries} entries`,
       },
+    },
+    // Who created this. Set by the controller from the session, never from the request body.
+    owner: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      required: [true, 'owner is required'],
     },
   },
   { timestamps: true, toJSON: jsonOptions },
