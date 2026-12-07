@@ -1,37 +1,17 @@
 import Link from 'next/link';
 import PlanTools from './PlanTools';
-import PlanTools from './PlanTools';
+import { apiGet } from '@/lib/serverApi';
 
 async function getMealPlans() {
-  const res = await fetch('http://localhost:4000/api/mealplans', { cache: 'no-store' });
+  // Only your own meal plans (the API filters by the session).
+  const res = await apiGet('/api/mealplans', '/mealplans');
   if (!res.ok) throw new Error('Failed to fetch meal plans');
   return res.json();
-}
-
-async function getRecipe(id) {
-  try {
-    const res = await fetch(`http://localhost:4000/api/recipes/${id}`, { cache: 'no-store' });
-    if (!res.ok) return null;
-    return res.json();
-  } catch {
-    return null;
-  }
 }
 
 export default async function MealPlansPage() {
   const mealPlans = await getMealPlans();
 
-  const recipeIds = [...new Set(mealPlans.flatMap((plan) => plan.entries.map((e) => e.recipeId)))];
-  const recipePromises = recipeIds.map(async (id) => {
-    const recipe = await getRecipe(id);
-    return [id, recipe];
-  });
-
-  const recipeMap = Object.fromEntries(await Promise.all(recipePromises));
-  const displayRecipe =
-  typeof entry.recipeId === 'object'
-    ? entry.recipeId
-    : recipe;
 
   return (
     <div style={{ padding: '2rem 0' }}>
@@ -54,12 +34,13 @@ export default async function MealPlansPage() {
                   (Week of {plan.weekStart})
                 </span>
               </h3>
-              <PlanTools id={plan.id} />
+              <PlanTools id={plan.id} ownerId={plan.owner} />
               
                     
               <div style={{ display: 'grid', gap: '0.75rem' }}>
                 {plan.entries.map((entry, idx) => {
-                  const recipe = recipeMap[entry.recipeId];
+                  // The API already fills in entries[].recipeId with the recipe (populate).
+                  const recipe = typeof entry.recipeId === 'object' ? entry.recipeId : null;
                   return (
                     <div
                       key={idx}
