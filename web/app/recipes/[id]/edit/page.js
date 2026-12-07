@@ -2,12 +2,16 @@
 
 import { useState, useEffect, use } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import { useApp } from '@/context/AppContext';
+import { useAuth } from '@/context/AuthContext';
 
 export default function EditRecipePage({ params }) {
   const { id } = use(params);
   const router = useRouter();
   const { showNotification } = useApp();
+  const { user } = useAuth();
+  const [owner, setOwner] = useState(null);
 
   const [title, setTitle] = useState('');
   const [category, setCategory] = useState('');
@@ -27,6 +31,7 @@ export default function EditRecipePage({ params }) {
         setArea(data.area || '');
         setInstructions(data.instructions || '');
         setIngredients(data.ingredients || []);
+        setOwner(data.owner);
         setLoading(false);
       })
       .catch(() => {
@@ -44,7 +49,8 @@ export default function EditRecipePage({ params }) {
       const res = await fetch(`/api/recipes/${id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ title, category, area, instructions, ingredients }),
+        // Empty optional fields are left out: the API rejects "" for category and area.
+        body: JSON.stringify({ title, category: category || undefined, area: area || undefined, instructions, ingredients }),
       });
 
       const data = await res.json();
@@ -71,7 +77,20 @@ export default function EditRecipePage({ params }) {
     }
   };
 
-  if (loading) return <div style={{ padding: '3rem', textAlign: 'center' }}>Loading recipe...</div>;
+  if (loading || user === undefined) {
+    return <div style={{ padding: '3rem', textAlign: 'center' }}>Loading recipe...</div>;
+  }
+
+  // proxy.js already sent logged-out visitors to /login. A logged-in user who isn't the owner
+  // would only get a 403 from the API, so don't show them the form.
+  if (!user || user.id !== owner) {
+    return (
+      <div style={{ padding: '3rem', textAlign: 'center' }}>
+        <p>You can only edit recipes you created.</p>
+        <Link href={`/recipes/${id}`}>Back to the recipe</Link>
+      </div>
+    );
+  }
 
   return (
     <div style={{ padding: '2rem 0' }}>
