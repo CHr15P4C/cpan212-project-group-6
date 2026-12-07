@@ -6,7 +6,6 @@
 import mongoose from 'mongoose';
 import bcrypt from 'bcryptjs';
 import { User } from './models/User.js';
-
 import { Recipe } from './models/Recipe.js';
 import { MealPlan } from './models/MealPlan.js';
 
@@ -101,6 +100,7 @@ const MEAL_PLANS = [
     ['Sun', 'snack', 'Chocolate Chip Cookies'],
   ]],
 ];
+
 // The demo accounts. These passwords exist only for local testing.
 const USERS = [
   { name: 'Ava Martin', email: 'ava@example.com', password: 'mealplan-demo-ava' },
@@ -115,16 +115,31 @@ const EXTRA_SAVES = {
   'sam@example.com': ['Spaghetti Bolognese'],
   'mia@example.com': ['Butter Chicken', 'Pancakes', 'Spaghetti Bolognese', 'Beef Tacos', 'Greek Salad'],
 };
+
 try {
   await mongoose.connect(process.env.MONGODB_URI, { serverSelectionTimeoutMS: 10000 });
-  console.log(`Seeding database "${mongoose.connection.name}". This deletes all recipes and meal plans first.`);
+  console.log(`Seeding database "${mongoose.connection.name}". This deletes all recipes, meal plans and users first.`);
 
   await MealPlan.deleteMany({});
   await Recipe.deleteMany({});
-  await Promise.all([Recipe.init(), MealPlan.init()]); // make sure the indexes exist
+  await User.deleteMany({});
+  await Promise.all([Recipe.init(), MealPlan.init(), User.init()]); // make sure the indexes exist (unique email)
+
+  const users = await User.insertMany(
+    await Promise.all(
+      USERS.map(async ({ name, email, password }) => ({
+        name,
+        email,
+        passwordHash: await bcrypt.hash(password, 12),
+      })),
+    ),
+  );
+  const [ava, sam] = users;
+  // Every other item belongs to Ava, the rest to Sam.
+  const ownerFor = (index) => (index % 2 === 0 ? ava._id : sam._id);
 
   const recipes = await Recipe.insertMany(
-    RECIPES.map(([title, category, area, ingredients, instructions]) => ({
+    RECIPES.map(([title, category, area, ingredients, instructions], index) => ({
       title,
       ingredients: ingredients.map((line) => {
         const [name, measure] = line.split('|').map((part) => part.trim());
@@ -133,15 +148,36 @@ try {
       instructions,
       ...(category && { category }),
       ...(area && { area }),
+      owner: ownerFor(index),
     })),
     { ordered: true },
   );
   const idByTitle = new Map(recipes.map((recipe) => [recipe.title, recipe._id]));
 
+  // Each user's extra copies: the same recipe, saved again with a different owner.
+  const recipeByTitle = new Map(recipes.map((recipe) => [recipe.title, recipe]));
+  const userByEmail = new Map(users.map((user) => [user.email, user]));
+  const copies = await Recipe.insertMany(
+    Object.entries(EXTRA_SAVES).flatMap(([email, titles]) =>
+      titles.map((title) => {
+        const original = recipeByTitle.get(title);
+        return {
+          title: original.title,
+          ingredients: original.ingredients.map(({ name, measure }) => ({ name, measure })),
+          instructions: original.instructions,
+          ...(original.category && { category: original.category }),
+          ...(original.area && { area: original.area }),
+          owner: userByEmail.get(email)._id,
+        };
+      }),
+    ),
+  );
+
   const plans = await MealPlan.insertMany(
-    MEAL_PLANS.map(([name, weekStart, entries]) => ({
+    MEAL_PLANS.map(([name, weekStart, entries], index) => ({
       name,
       weekStart,
+      owner: ownerFor(index),
       entries: entries.map(([day, mealType, title, notes]) => ({
         day,
         mealType,
@@ -151,7 +187,8 @@ try {
     })),
   );
 
-  console.log(`Created ${recipes.length} recipes and ${plans.length} meal plans.`);
+  console.log(`Created ${users.length} users, ${recipes.length + copies.length} recipes and ${plans.length} meal plans.`);
+  console.log('Log in as ava@example.com / mealplan-demo-ava, sam@example.com / mealplan-demo-sam or mia@example.com / mealplan-demo-mia');
   await mongoose.disconnect();
 } catch (err) {
   console.error(`Seed failed: ${err.message}`);
