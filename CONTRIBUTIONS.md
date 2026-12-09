@@ -4,6 +4,7 @@ added file structure
 
 Vivian Onyejiaka:
 
+
 Christopher Pacitti:
 Initial commits for parts 1-4
 
@@ -16,6 +17,10 @@ Set up local storage object favourites with methods, routing, validation, error 
 set up external api with methods, routing
 Set up cache
 
+Vivian Onyejiaka: 
+Items 2 and 3: Integrated the favourites and cache statistics routers into the Express application.
+Enhanced the listRecipes controller by implementing search functionality for filtering recipes by name or ingredient.
+
 M3.
 Christopher Pacitti 
 did main vid of explaning what is in are M2
@@ -23,6 +28,17 @@ did main vid of explaning what is in are M2
 M4.
 Jhemuel Panit:
 set up mongoDB and merged to main 
+
+Vivivan Onyejiaka: 
+Item 2: Enhanced the MealPlan Mongoose schema with additional fields and functionality.
+Items 2 and 4: Implemented schema validation for meal plan batches and added request body validation middleware.
+Item 4: Implemented the HttpError class to support consistent HTTP error handling.
+Developed and integrated meal plan API routes and functionality.
+Implemented grocery list aggregation to combine ingredients from planned meals.
+Configured Express application routes and middleware to support backend functionality.
+Developed the PlanTools component for meal plan management.
+Integrated the PlanTools component into the meal plans page and resolved component import issues.
+Improved recipe display logic on the meal plans page.
 
 M5.
 Christopher Pacitti:
@@ -37,4 +53,10 @@ Christopher Pacitti:
 9. updated seed with some hard coded demo users, hashed pw, onwer added to recipe and plan, extra entries for popular to have some rankings.
 10. frontend auth: auth context, usermenu, nextpath, login and register forms and pages, updating app so its wrapped in authprovider, usermenu and popular recipes added to nav, proxy sending logged out visitors to login page when trying to access user only endpoints
 11. Private pages: updated recipes and meals so that users only see their own data, and can edit and delete them. fixed some of the frontend from previous commits, and added in edit to mealplans, since when I created it it was not on par with recipes.
+
+Vivian Onyejiaka: 
+Item 1: Enhanced authentication validation by enforcing minimum password length and bcrypt's 72-byte password limit during login.
+Item 1: Improved password security by adding select: false to the passwordHash field in the User model.
+Items 1 and 2: Updated the authentication controller to explicitly retrieve password hashes only when required for login verification.
+Items 3 and 6: Enhanced session validation in the Next.js proxy function to verify active authentication sessions before granting access to protected pages.
 
