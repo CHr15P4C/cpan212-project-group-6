@@ -77,7 +77,7 @@ export async function login(req, res) {
     throw new HttpError(401, BAD_LOGIN);
   }
 
-  const user = await User.findOne({ email: email.trim().toLowerCase() });
+const user = await User.findOne({ email: email.trim().toLowerCase() }).select('+passwordHash');
   if (!user) {
     throw new HttpError(401, BAD_LOGIN);
   }
