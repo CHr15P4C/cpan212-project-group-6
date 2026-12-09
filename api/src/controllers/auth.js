@@ -68,7 +68,12 @@ export async function login(req, res) {
   const password = req.body?.password;
 
   // Someone could send {"email": {"$ne": null}} instead of text, or nothing at all.
-  if (typeof email !== 'string' || typeof password !== 'string') {
+  if (
+    typeof email !== 'string' ||
+    typeof password !== 'string' ||
+    password.length < 8 ||
+    bcrypt.truncates(password)
+  ) {
     throw new HttpError(401, BAD_LOGIN);
   }
 
