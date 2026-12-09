@@ -19,10 +19,11 @@ const userSchema = new mongoose.Schema(
       maxlength: [254, 'email must be 254 characters or fewer'],
       match: [/^[^\s@]+@[^\s@]+\.[^\s@]+$/, 'email must look like name@example.com'],
     },
-    passwordHash: {
-      type: String,
-      required: true,
-    },
+passwordHash: {
+  type: String,
+  required: true,
+  select: false,
+},
   },
   {
     timestamps: { createdAt: true, updatedAt: false },
