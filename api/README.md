@@ -205,6 +205,7 @@ Updates use `{ returnDocument: 'after', runValidators: true }`, so the response 
 -package.json node upper bound set to 24.x so future versions don't break the app
 -atlas db configured with ip access 0.0.0.0/0 (no restrictions). This is required because free render has no fixed outbound IP so it could be anything. 
 The db still has some security in place: the db user has a long password, and has specific readwrite permissions to the db only. The connection string in only in my .env and is not public on the repo.
+-render.yaml: for creating render deployment through blueprint rather than clicking on the form.
 
 ## Testing
 
