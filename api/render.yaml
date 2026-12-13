@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: group6-mealplanner-api      # becomes https://group6-mealplanner-api.onrender.com
+    runtime: node
+    plan: free                        # without this, Render creates a PAID instance
+    region: virginia                  # pick the region closest to your Atlas cluster; can't be changed later
+    rootDir: api
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeployTrigger: commit
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: THEMEALDB_API_KEY
+        value: "1"
+      - key: THEMEALDB_BASE_URL
+        value: https://www.themealdb.com/api/json/v1
+      - key: MONGODB_URI
+        sync: false                   # Render asks for the value in the dashboard; never stored in the file
+      - key: SESSION_SECRET
+        sync: false
