@@ -1,7 +1,7 @@
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 
-const API_URL = process.env.API_URL || 'http://localhost:4000';
+export const API_URL = process.env.API_URL || 'http://localhost:4000';
 
 // For Server Components. They run on the Next.js server, not in the browser, so the browser
 // does NOT attach the session cookie to their fetch() by itself. This passes the visitor's

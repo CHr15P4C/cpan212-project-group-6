@@ -1,7 +1,7 @@
 import Link from 'next/link';
-
+import { API_URL } from '@/lib/serverApi';
 async function getMealsByCategory(categoryname) {
-  const res = await fetch(`http://localhost:4000/api/external/categories/${encodeURIComponent(categoryname)}`, { cache: 'no-store' });
+    const res = await fetch(`${API_URL}/api/external/categories/${encodeURIComponent(categoryname)}`, { cache: 'no-store' });
   if (!res.ok) throw new Error('Failed to fetch recipes for category');
   return res.json();
 }

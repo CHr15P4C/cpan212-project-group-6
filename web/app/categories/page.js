@@ -1,7 +1,8 @@
 import Link from 'next/link';
+import { API_URL } from '@/lib/serverApi';
 
 async function getCategories() {
-  const res = await fetch('http://localhost:4000/api/external/categories', { cache: 'no-store' });
+    const res = await fetch(`${API_URL}/api/external/categories`, { cache: 'no-store' });
   if (!res.ok) throw new Error('Failed to fetch external categories');
   return res.json();
 }

@@ -1,9 +1,9 @@
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import SaveButton from './SaveButton';
-
+import { API_URL } from '@/lib/serverApi';
 async function getExternalMealDetail(id) {
-  const res = await fetch(`http://localhost:4000/api/external/meals?q=${id}`, { cache: 'no-store' });
+    const res = await fetch(`${API_URL}/api/external/meals?q=${id}`, { cache: 'no-store' });
   if (!res.ok) return null;
   const data = await res.json();
   if (!data.results || data.results.length === 0) return null;
