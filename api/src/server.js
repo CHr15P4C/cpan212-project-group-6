@@ -29,7 +29,20 @@ try {
   );
   process.exit(1);
 }
-
-app.listen(PORT, () => {
+//server attributed to variable so it can be closed with shutdown.
+const server = app.listen(PORT, () => {
   console.log(`API listening on http://localhost:${PORT}`);
 });
+
+// Stops taking new requests. Once the ones in progress finish, closes the database and exits.
+function shutDown() {
+  console.log('Shutting down...');
+  server.close(async () => {
+    await mongoose.connection.close();
+    process.exit(0);
+  });
+}
+
+// Render sends SIGTERM before it replaces or stops the instance. Ctrl+C sends SIGINT.
+process.on('SIGTERM', shutDown);
+process.on('SIGINT', shutDown);
