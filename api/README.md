@@ -200,6 +200,12 @@ Updates use `{ returnDocument: 'after', runValidators: true }`, so the response 
 - `helmet()` on every response. Register and login allow 5 failed tries per 15 minutes per IP (429). Request bodies are limited to 100kb (413).
 - No real secret has ever been committed (checked with `git log --all -p -S "mongodb+srv"` and `git log --all --oneline -- '*.env'`).
 
+### Changes in M6
+
+-package.json node upper bound set to 24.x so future versions don't break the app
+-atlas db configured with ip access 0.0.0.0/0 (no restrictions). This is required because free render has no fixed outbound IP so it could be anything. 
+The db still has some security in place: the db user has a long password, and has specific readwrite permissions to the db only. The connection string in only in my .env and is not public on the repo.
+
 ## Testing
 
 Run the server first (`npm run dev`) and seed the database (`npm run seed`). On Windows, run these in Git Bash. Each command prints the response body, then the status code on its own line.
