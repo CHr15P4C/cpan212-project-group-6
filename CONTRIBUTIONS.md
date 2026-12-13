@@ -60,3 +60,22 @@ Item 1: Improved password security by adding select: false to the passwordHash f
 Items 1 and 2: Updated the authentication controller to explicitly retrieve password hashes only when required for login verification.
 Items 3 and 6: Enhanced session validation in the Next.js proxy function to verify active authentication sessions before granting access to protected pages.
 
+M6.
+
+Christopher Pacitti:
+API on Render:
+-api/health checks database, server shuts down cleanly when render sends sigterm.
+-api package.json keeps node to version 24.x
+-render.yaml for render blueprint created
+
+Database on Atlas:
+sample data is loaded with three test accounts through seed:
+ava@example.com / mealplan-demo-ava, sam@example.com / mealplan-demo-sam or mia@example.com / mealplan-demo-mia
+My db is live at:
+https://group6-mealplanner-api.onrender.com
+
+Web on Vercel:
+next.config.mjs rewritten to account for api_url variable missing, updated external categories pages to use this env variable instead of localhost.
+modified proxy.js to allow pages to load when api is unreachable.
+Site is live at:
+https://group6-mealplanner.vercel.app/mealplans
