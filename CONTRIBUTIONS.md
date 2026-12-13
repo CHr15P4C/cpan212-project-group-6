@@ -23,7 +23,7 @@ Enhanced the listRecipes controller by implementing search functionality for fil
 
 M3.
 Christopher Pacitti 
-did main vid of explaning what is in are M2
+did main vid of explaning what is in M2, did initial web app.
 
 M4.
 Jhemuel Panit:
