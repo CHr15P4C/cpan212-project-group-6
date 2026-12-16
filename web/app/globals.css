@@ -468,3 +468,95 @@ label {
     animation: none !important;
   }
 }
+
+/* M6: Retro header and mobile layout fixes */
+
+body {
+  font-family: Georgia, serif !important;
+  min-width: 0;
+}
+
+header {
+  width: 100%;
+  max-width: 100%;
+  background: #f4b9c3 !important;
+  color: #a63849 !important;
+  border-bottom: 5px double #a63849;
+  padding: 1rem !important;
+  flex-wrap: wrap;
+  justify-content: center !important;
+  gap: 1rem;
+}
+
+header a {
+  color: #a63849 !important;
+}
+
+header h1 {
+  font-family: Georgia, serif;
+  font-style: italic;
+  font-size: 2rem !important;
+  text-align: center;
+}
+
+header nav {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  justify-content: center;
+  gap: 0.5rem !important;
+  width: 100%;
+  background: #c4dfcb !important;
+  padding: 0.75rem;
+  border: 1px solid #8dbba1;
+  border-radius: 12px;
+}
+
+header nav a {
+  color: #315e4b !important;
+  background: #fffaf0;
+  padding: 0.65rem;
+  border-radius: 20px;
+  font-weight: bold;
+  text-align: center;
+}
+
+main {
+  width: calc(100% - 2rem) !important;
+  max-width: 1050px !important;
+  min-width: 0;
+  min-height: 0 !important;
+  margin: 1.5rem auto !important;
+  background: #fffaf0 !important;
+  border: 2px solid #d5b6a3;
+  border-radius: 18px !important;
+  padding: 1.25rem !important;
+}
+
+footer {
+  background: #c4dfcb !important;
+  color: #315e4b !important;
+  border-top: 3px double #315e4b;
+}
+
+@media (max-width: 650px) {
+  header {
+    flex-direction: column;
+  }
+
+  header nav {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  header > div {
+    max-width: 100%;
+    flex-wrap: wrap;
+  }
+
+  main {
+    width: calc(100% - 1rem) !important;
+    padding: 0.85rem !important;
+  }
+}
+
+
