@@ -79,3 +79,16 @@ next.config.mjs rewritten to account for api_url variable missing, updated exter
 modified proxy.js to allow pages to load when api is unreachable.
 Site is live at:
 https://group6-mealplanner.vercel.app/mealplans
+
+Vivian Onyejiaka 
+
+Implemented the frontend recipe search and filtering interface, integrating the existing backend API.
+Enabled recipe searches by title and ingredient, as well as filtering by category.
+Implemented sorting by recipe name, category, creation date and last updated date, with ascending and descending options.
+Implemented pagination with configurable page sizes, previous and next navigation, and recipe result counts.
+Added URL-based query parameters to preserve filtering and sorting selections during navigation.
+Added input validation, default parameter handling, empty-result messages and filter reset functionality.
+Redesigned the MealPlanner interface using a 1960s-inspired kitchen theme, including pink gingham backgrounds, vintage typography, pastel colours and cookbook-inspired styling.
+Developed reusable SVG kitchen illustrations and decorative layout components.
+Improved mobile responsiveness through CSS media queries, flexible layouts, responsive navigation and accessible form controls.
+Committed frontend improvements to GitHub and participated in testing the deployed Vercel application.
