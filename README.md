@@ -128,7 +128,9 @@ Both hosts redeploy automatically when a commit lands on `main`. No secrets are 
 
 ## Presentation video
 
-_Link coming soon (YouTube, unlisted)._
+https://youtu.be/Om7DYS8QxSI
+
+You may need to watch this at 1.5x speed. some portions have already been sped up.
 
 ## Known problems
 

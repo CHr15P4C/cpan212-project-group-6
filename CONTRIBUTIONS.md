@@ -80,6 +80,9 @@ modified proxy.js to allow pages to load when api is unreachable.
 Site is live at:
 https://group6-mealplanner.vercel.app/mealplans
 
+Combined groups videos and posted to yt:
+https://youtu.be/Om7DYS8QxSI
+
 Vivian Onyejiaka 
 
 Implemented the frontend recipe search and filtering interface, integrating the existing backend API.
